@@ -2,25 +2,111 @@
 
 API REST desarrollada con Spring Boot 4.2.0, Java 17 y Maven.
 
+## Documentación adicional
+
+- [Respuestas a conceptos teóricos](https://docs.google.com/document/d/19uNR-Lp8uh6Gn_Ilc5X5aCrrU82nYns584r14d3DFgM/edit?usp=sharing)
+
+## Tecnologías
+
+- Spring Boot (Web MVC, Validation, Data JPA)
+- H2 (base de datos en memoria)
+- Lombok
+- springdoc-openapi (documentación OpenAPI/Swagger)
+- JUnit 5
+
+## Arquitectura
+
+El proyecto combina dos enfoques según la complejidad de cada módulo:
+
+- **`ejercicioa`**: solución simple y autocontenida, sin capas adicionales (no requiere persistencia
+  ni orquestación de dependencias externas).
+- **`usuarios`**: arquitectura hexagonal (puertos y adaptadores). El dominio (`domain/`) es un
+  modelo puro, sin dependencias de Spring ni JPA. La capa `application/` expone puertos de entrada
+  (casos de uso) y depende de puertos de salida para la persistencia, sin conocer su implementación.
+  La capa `infrastructure/` contiene los adaptadores reales: persistencia con Spring Data JPA/H2 y
+  la capa web (controladores REST). Este enfoque aísla las reglas de negocio de los detalles
+  técnicos y facilita cambiar la implementación de persistencia sin tocar la lógica de negocio.
+
 ## Estructura del proyecto
 
 ```
 src/main/java/com/sflex/sflex_azar/
 ├── SflexAzarApplication.java   # Punto de entrada de la aplicación Spring Boot
-└── ejercicioa/
-    ├── Persona.java                 # Modelo inmutable (nombre, edad)
-    ├── EdadInvalidaException.java   # Excepción personalizada para edades negativas
-    └── ProcesadorPersonas.java      # Validación y filtrado de edades impares sobre un Map
+│
+├── ejercicioa/
+│   ├── Persona.java                 # Modelo inmutable (nombre, edad)
+│   ├── EdadInvalidaException.java   # Excepción personalizada para edades negativas
+│   └── ProcesadorPersonas.java      # Validación y filtrado de edades impares sobre un Map
+│
+├── usuarios/
+│   ├── domain/
+│   │   └── Usuario.java                      # Modelo de dominio puro (sin Spring, sin JPA)
+│   │
+│   ├── application/
+│   │   ├── port/
+│   │   │   ├── in/
+│   │   │   │   └── UsuarioServicePort.java   # Puerto de entrada: casos de uso (crear, listar, edad máxima)
+│   │   │   └── out/
+│   │   │       └── UsuarioRepositoryPort.java # Puerto de salida: contrato de persistencia
+│   │   └── UsuarioService.java                # Orquesta la lógica de negocio, depende solo de puertos
+│   │
+│   └── infrastructure/
+│       ├── persistence/
+│       │   ├── UsuarioJpaEntity.java          # Entidad JPA (persistencia real en H2)
+│       │   ├── UsuarioJpaRepository.java      # Repositorio Spring Data JPA
+│       │   ├── UsuarioRepositoryAdapter.java  # Implementa el puerto de salida
+│       │   └── UsuarioPersistenceMapper.java  # Mapea Usuario (dominio) <-> UsuarioJpaEntity
+│       └── web/
+│           ├── UsuarioController.java         # Adaptador de entrada REST (@RestController)
+│           ├── UsuarioRequest.java            # DTO de entrada, con validaciones Jakarta
+│           ├── UsuarioResponse.java           # DTO de salida
+│           └── UsuarioWebMapper.java          # Mapea DTOs <-> Usuario (dominio)
+│
+└── shared/
+    └── exception/
+        ├── ApiErrorResponse.java      # Cuerpo estándar de error
+        └── GlobalExceptionHandler.java # Manejo centralizado de excepciones (@RestControllerAdvice)
 
 src/test/java/com/sflex/sflex_azar/
-└── ejercicioa/
-    └── ProcesadorPersonasTest.java  # Pruebas unitarias JUnit 5
+├── ejercicioa/
+│   └── ProcesadorPersonasTest.java  # Pruebas unitarias JUnit 5
+│
+└── usuarios/
+    ├── application/
+    │   └── UsuarioServiceTest.java           # Unitaria: UsuarioRepositoryPort mockeado (Mockito)
+    └── infrastructure/
+        ├── persistence/
+        │   └── UsuarioRepositoryAdapterTest.java # @DataJpaTest contra H2 real (consulta de edad máxima)
+        └── web/
+            └── UsuarioControllerTest.java     # @WebMvcTest + MockMvc, UsuarioServicePort mockeado
 ```
 
 ## Funcionalidad
 
-- Procesamiento de un `Map<String, Integer>` (nombre → edad): valida que no sea nulo/vacío,
-  valida que no existan edades negativas, y retorna únicamente las personas con edad impar.
+- **`ejercicioa`**: procesamiento de un `Map<String, Integer>` (nombre → edad): valida que no sea
+  nulo/vacío, valida que no existan edades negativas, y retorna únicamente las personas con edad impar.
+- **`usuarios`**: API REST para crear y consultar usuarios (nombre, edad), con validación de datos
+  de entrada, persistencia en H2 y consulta de edad máxima.
+
+## Documentación de la API
+
+Con la aplicación corriendo, la documentación interactiva (Swagger UI) está disponible en:
+
+```
+http://localhost:8080/swagger-ui.html
+```
+
+## Estrategia de pruebas
+
+El módulo `usuarios` se prueba en tres niveles, cada uno con un propósito distinto:
+
+- **Unitarias (`UsuarioServiceTest`)**: prueban la lógica de negocio de forma aislada, mockeando
+  `UsuarioRepositoryPort` con Mockito. No levantan contexto de Spring ni tocan la base de datos.
+- **Slice de persistencia (`UsuarioRepositoryAdapterTest`)**: usan `@DataJpaTest` contra H2 real
+  (sin mocks) para validar que las consultas, en especial la de edad máxima, funcionan correctamente.
+- **Slice web (`UsuarioControllerTest`)**: usan `@WebMvcTest` y `MockMvc`, mockeando
+  `UsuarioServicePort`, para validar el contrato HTTP (status codes, validación de `@RequestBody`,
+  formato de errores) sin depender de la lógica de negocio real.
 
 ## Cómo ejecutar las pruebas
 
