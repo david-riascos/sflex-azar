@@ -99,15 +99,49 @@ http://localhost:8080/swagger-ui.html
 
 ## Estrategia de pruebas
 
-El módulo `usuarios` se prueba en tres niveles, cada uno con un propósito distinto:
+### Backend (JUnit 5)
+
+El módulo `usuarios` se prueba en tres niveles, cada uno con un propósito distinto, más las
+pruebas del `ejercicioa`:
 
 - **Unitarias (`UsuarioServiceTest`)**: prueban la lógica de negocio de forma aislada, mockeando
   `UsuarioRepositoryPort` con Mockito. No levantan contexto de Spring ni tocan la base de datos.
+  - `creaUnUsuarioCorrectamente`: verifica que `create` delega en el puerto de salida y devuelve
+    el usuario guardado (con el ID ya asignado).
+  - `encuentraUnUsuarioPorId`: verifica que `findById` retorna el usuario cuando existe.
+  - `lanzaExcepcionAlActualizarUsuarioInexistente`: verifica que `update` lanza
+    `UsuarioNoEncontradoException` si el ID no existe.
+  - `devuelveVacioSiNoHayUsuariosParaEdadMaxima`: verifica que `findMaxEdad` propaga un
+    `Optional` vacío cuando no hay usuarios registrados.
+
 - **Slice de persistencia (`UsuarioRepositoryAdapterTest`)**: usan `@DataJpaTest` contra H2 real
   (sin mocks) para validar que las consultas, en especial la de edad máxima, funcionan correctamente.
+  - `guardaYEncuentraUnUsuario`: verifica que `save` persiste y `findById` recupera el mismo usuario.
+  - `listaTodosLosUsuarios`: verifica que `findAll` retorna todos los usuarios guardados.
+  - `devuelveLaEdadMaximaCorrecta`: verifica que `findMaxEdad` calcula correctamente el máximo
+    (consulta JPQL `MAX(u.edad)`) con datos reales en la base.
+  - `devuelveVacioSiNoHayUsuariosParaEdadMaxima`: verifica el caso sin usuarios en la base.
+  - `eliminaUnUsuario`: verifica que `deleteById` borra el registro de la base de datos.
+
 - **Slice web (`UsuarioControllerTest`)**: usan `@WebMvcTest` y `MockMvc`, mockeando
   `UsuarioServicePort`, para validar el contrato HTTP (status codes, validación de `@RequestBody`,
   formato de errores) sin depender de la lógica de negocio real.
+  - `creaUnUsuarioYRetorna201`: verifica que `POST /usuarios` responde `201` con el usuario creado.
+  - `retorna400SiNombreEsVacio`: verifica que un nombre vacío es rechazado con `400`.
+  - `retorna400SiEdadEsNegativa`: verifica que una edad negativa es rechazada con `400`.
+  - `retorna404SiElUsuarioNoExiste`: verifica que `GET /usuarios/{id}` responde `404` cuando el
+    servicio lanza `UsuarioNoEncontradoException`.
+  - `listaTodosLosUsuarios`: verifica que `GET /usuarios` responde `200` con el listado completo.
+
+- **`ProcesadorPersonasTest`** (ejercicio A): valida el procesamiento del `Map<String, Integer>`
+  (`lanzaExcepcionSiElMapaEsNulo`, `lanzaExcepcionSiElMapaEsVacio`,
+  `lanzaExcepcionSiAlgunaEdadEsNegativa`, `retornaListaVaciaSiNoHayEdadesImpares`,
+  `retornaListaConEdadesImpares`).
+
+### Frontend (pendiente)
+
+Se documentará aquí la estrategia de pruebas del frontend Angular (pruebas unitarias de
+componentes/servicios y pruebas end-to-end) una vez implementada.
 
 ## Cómo ejecutar las pruebas
 
