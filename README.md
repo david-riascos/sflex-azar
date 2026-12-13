@@ -1,6 +1,7 @@
 # sflex-azar
 
-API REST desarrollada con Spring Boot 4.2.0, Java 17 y Maven.
+API REST desarrollada con Spring Boot 4.2.0, Java 17 y Maven, con un frontend Angular
+(`frontend/`) que la consume.
 
 ## Documentación adicional
 
@@ -119,3 +120,12 @@ El módulo `usuarios` se prueba en tres niveles, cada uno con un propósito dist
 ```bash
 ./mvnw spring-boot:run
 ```
+
+El backend habilita CORS para `http://localhost:4200`, el puerto por defecto del servidor de
+desarrollo de Angular.
+
+## Frontend
+
+El proyecto incluye una aplicación Angular en `frontend/` que consume esta API para listar
+usuarios, filtrarlos por nombre y consultar la edad máxima. Ver [`frontend/README.md`](frontend/README.md)
+para su estructura y cómo levantarla.
