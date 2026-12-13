@@ -1,1 +1,46 @@
-/* You can add global styles to this file, and also import other style files */
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: #f4f5f7;
+  color: #1d2939;
+}
+
+/* Tarjeta blanca compartida por los paneles de la app (lista, formulario, tabla). */
+.panel {
+  background: #ffffff;
+  border: 1px solid #e4e7ec;
+  border-radius: 16px;
+  padding: 1.5rem;
+  box-shadow: 0 1px 3px rgba(16, 24, 40, 0.06);
+}
+
+/* Encabezado de sección compartido dentro de un .panel, para que todos luzcan igual. */
+.panel-heading {
+  margin: 0;
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: #1d2939;
+}
+
+/* Separador entre secciones dentro de un mismo .panel. */
+.separador {
+  border: none;
+  border-top: 1px solid #e4e7ec;
+  margin: 0;
+}
+
+/* Respeta la preferencia de "movimiento reducido" del sistema operativo,
+   desactivando transiciones y animaciones para quien la tenga activada. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

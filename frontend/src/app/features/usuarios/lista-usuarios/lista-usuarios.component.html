@@ -1,1 +1,23 @@
-<p>lista-usuarios works!</p>
+<div class="lista-usuarios">
+  <input
+    class="filtro"
+    type="text"
+    placeholder="Filtrar por nombre..."
+    [(ngModel)]="filtro"
+  />
+
+  <ul class="nombres" [@listaAnimation]="usuariosFiltrados.length">
+    <li
+      *ngFor="let usuario of usuariosFiltrados"
+      class="nombre"
+      [class.activo]="usuario.nombre === nombreActivo"
+      (click)="seleccionar(usuario.nombre)"
+    >
+      {{ usuario.nombre }}
+    </li>
+  </ul>
+
+  <p class="sin-resultados" *ngIf="usuariosFiltrados.length === 0">
+    No hay coincidencias.
+  </p>
+</div>

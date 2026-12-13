@@ -1,0 +1,71 @@
+.usuario-form {
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+}
+
+.campo {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+
+  label {
+    font-size: 0.85rem;
+    color: #475467;
+    font-weight: 600;
+  }
+
+  input {
+    padding: 0.6rem 0.85rem;
+    border-radius: 10px;
+    border: 1px solid #d0d5dd;
+    font-size: 1rem;
+    outline: none;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+
+    &:focus {
+      border-color: #be123c;
+      box-shadow: 0 0 0 3px rgba(190, 18, 60, 0.15);
+    }
+  }
+
+  .error {
+    color: #d92d20;
+    font-size: 0.8rem;
+  }
+}
+
+.acciones {
+  display: flex;
+  gap: 0.6rem;
+
+  button {
+    flex: 1;
+    padding: 0.65rem 1rem;
+    border-radius: 10px;
+    border: none;
+    font-size: 0.95rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: transform 0.15s ease, background 0.2s ease;
+
+    &:active {
+      transform: scale(0.98);
+    }
+  }
+
+  button[type='submit'] {
+    background: #be123c;
+    color: white;
+
+    &:disabled {
+      background: #d0d5dd;
+      cursor: not-allowed;
+    }
+  }
+
+  .secundario {
+    background: #f2f4f7;
+    color: #344054;
+  }
+}
