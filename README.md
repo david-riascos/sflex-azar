@@ -1,6 +1,7 @@
 # sflex-azar
 
-API REST desarrollada con Spring Boot 4.2.0, Java 17 y Maven.
+API REST desarrollada con Spring Boot 4.2.0, Java 17 y Maven, con un frontend Angular
+(`frontend/`) que la consume.
 
 ## Documentación adicional
 
@@ -96,17 +97,85 @@ Con la aplicación corriendo, la documentación interactiva (Swagger UI) está d
 http://localhost:8080/swagger-ui.html
 ```
 
+**Evidencia de ejecución:**
+
+| `POST /usuarios` | `GET /usuarios/{id}` |
+|---|---|
+| ![POST /usuarios](docs/evidencia-pruebas/swagger-post-usuarios.png) | ![GET /usuarios/{id}](docs/evidencia-pruebas/swagger-get-usuario-por-id.png) |
+
 ## Estrategia de pruebas
 
-El módulo `usuarios` se prueba en tres niveles, cada uno con un propósito distinto:
+### Backend (JUnit 5)
+
+El módulo `usuarios` se prueba en tres niveles, cada uno con un propósito distinto, más las
+pruebas del `ejercicioa`:
 
 - **Unitarias (`UsuarioServiceTest`)**: prueban la lógica de negocio de forma aislada, mockeando
   `UsuarioRepositoryPort` con Mockito. No levantan contexto de Spring ni tocan la base de datos.
+  - `creaUnUsuarioCorrectamente`: verifica que `create` delega en el puerto de salida y devuelve
+    el usuario guardado (con el ID ya asignado).
+  - `encuentraUnUsuarioPorId`: verifica que `findById` retorna el usuario cuando existe.
+  - `lanzaExcepcionAlActualizarUsuarioInexistente`: verifica que `update` lanza
+    `UsuarioNoEncontradoException` si el ID no existe.
+  - `devuelveVacioSiNoHayUsuariosParaEdadMaxima`: verifica que `findMaxEdad` propaga un
+    `Optional` vacío cuando no hay usuarios registrados.
+
+  ![Ejecución de UsuarioServiceTest](docs/evidencia-pruebas/test-usuario-service.png)
+
 - **Slice de persistencia (`UsuarioRepositoryAdapterTest`)**: usan `@DataJpaTest` contra H2 real
   (sin mocks) para validar que las consultas, en especial la de edad máxima, funcionan correctamente.
+  - `guardaYEncuentraUnUsuario`: verifica que `save` persiste y `findById` recupera el mismo usuario.
+  - `listaTodosLosUsuarios`: verifica que `findAll` retorna todos los usuarios guardados.
+  - `devuelveLaEdadMaximaCorrecta`: verifica que `findMaxEdad` calcula correctamente el máximo
+    (consulta JPQL `MAX(u.edad)`) con datos reales en la base.
+  - `devuelveVacioSiNoHayUsuariosParaEdadMaxima`: verifica el caso sin usuarios en la base.
+  - `eliminaUnUsuario`: verifica que `deleteById` borra el registro de la base de datos.
+
+  ![Ejecución de UsuarioRepositoryAdapterTest](docs/evidencia-pruebas/test-usuario-repository-adapter.png)
+
 - **Slice web (`UsuarioControllerTest`)**: usan `@WebMvcTest` y `MockMvc`, mockeando
   `UsuarioServicePort`, para validar el contrato HTTP (status codes, validación de `@RequestBody`,
   formato de errores) sin depender de la lógica de negocio real.
+  - `creaUnUsuarioYRetorna201`: verifica que `POST /usuarios` responde `201` con el usuario creado.
+  - `retorna400SiNombreEsVacio`: verifica que un nombre vacío es rechazado con `400`.
+  - `retorna400SiEdadEsNegativa`: verifica que una edad negativa es rechazada con `400`.
+  - `retorna404SiElUsuarioNoExiste`: verifica que `GET /usuarios/{id}` responde `404` cuando el
+    servicio lanza `UsuarioNoEncontradoException`.
+  - `listaTodosLosUsuarios`: verifica que `GET /usuarios` responde `200` con el listado completo.
+
+  ![Ejecución de UsuarioControllerTest](docs/evidencia-pruebas/test-usuario-controller.png)
+
+- **`ProcesadorPersonasTest`** (ejercicio A): valida el procesamiento del `Map<String, Integer>`
+  (`lanzaExcepcionSiElMapaEsNulo`, `lanzaExcepcionSiElMapaEsVacio`,
+  `lanzaExcepcionSiAlgunaEdadEsNegativa`, `retornaListaVaciaSiNoHayEdadesImpares`,
+  `retornaListaConEdadesImpares`).
+
+  ![Ejecución de ProcesadorPersonasTest](docs/evidencia-pruebas/test-procesador-personas.png)
+
+### Frontend (Jasmine + Karma)
+
+El frontend tiene 44 pruebas unitarias/de componente (todas en verde), ejecutables con
+`ng test --watch=false --browsers=ChromeHeadless` desde `frontend/`. Cada pieza se prueba de
+forma aislada: las llamadas HTTP se simulan con `HttpClientTestingModule` o con un doble de
+`UsuarioService` (`jasmine.createSpyObj`), según qué se esté probando.
+
+- **`usuario.service.spec.ts`**: verifica que cada método arma la URL, el verbo HTTP y el body
+  correctos (`listar`, `obtenerEdadMaxima`, `crear`, `actualizar`, `eliminar`), sin backend real.
+- **`lista-usuarios.component.spec.ts`**: filtrado case-insensitive, lista vacía sin
+  coincidencias, emisión del nombre seleccionado por `@Output()`, y que el DOM solo muestra
+  nombres (nunca la edad).
+- **`usuario-form.component.spec.ts`**: validaciones (nombre requerido, edad mínima 1), que un
+  formulario inválido no emite nada, cambio de modo crear/editar al recibir `usuarioEditar` por
+  `@Input()`, y el contenido exacto de los eventos `crear`/`actualizar` emitidos.
+- **`usuarios-admin.component.spec.ts`**: Title Case en la tabla, que eliminar exige pasar por
+  `solicitarEliminar()` antes de emitir el evento (el modal de confirmación bloquea el borrado
+  inmediato), y el reenvío de eventos entre el formulario hijo y su propio padre.
+- **`usuarios-page.component.spec.ts`**: con `UsuarioService` mockeado, que `ngOnInit()` carga el
+  listado y la edad máxima, que seleccionar un nombre busca su edad en los datos ya cargados, y
+  que cada operación CRUD recarga los datos al completarse.
+
+Ver [`frontend/README.md`](frontend/README.md) para el detalle completo de cada spec y el orden
+de comandos para levantar y probar todo el proyecto.
 
 ## Cómo ejecutar las pruebas
 
@@ -119,3 +188,12 @@ El módulo `usuarios` se prueba en tres niveles, cada uno con un propósito dist
 ```bash
 ./mvnw spring-boot:run
 ```
+
+El backend habilita CORS para `http://localhost:4200`, el puerto por defecto del servidor de
+desarrollo de Angular.
+
+## Frontend
+
+El proyecto incluye una aplicación Angular en `frontend/` que consume esta API para listar
+usuarios, filtrarlos por nombre y consultar la edad máxima. Ver [`frontend/README.md`](frontend/README.md)
+para su estructura y cómo levantarla.

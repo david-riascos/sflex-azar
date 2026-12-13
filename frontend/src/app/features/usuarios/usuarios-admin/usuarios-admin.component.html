@@ -1,0 +1,56 @@
+<section class="usuarios-admin panel">
+  <app-usuario-form
+    [usuarioEditar]="usuarioEnEdicion"
+    (crear)="onCrear($event)"
+    (actualizar)="onActualizar($event)"
+    (cancelar)="cancelarEdicion()"
+  ></app-usuario-form>
+
+  <hr class="separador" />
+
+  <h3 class="panel-heading">Usuarios registrados</h3>
+
+  <div class="tabla-contenedor">
+    <table class="tabla">
+      <thead>
+        <tr>
+          <th>Nombre</th>
+          <th>Edad</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let usuario of usuarios" [@filaAnimation]>
+          <td>{{ usuario.nombre | titlecase }}</td>
+          <td>{{ usuario.edad }}</td>
+          <td class="acciones">
+            <button type="button" class="editar" (click)="editar(usuario)">Editar</button>
+            <button type="button" class="eliminar" (click)="solicitarEliminar(usuario)">Eliminar</button>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <p class="vacio" *ngIf="usuarios.length === 0">Todavía no hay usuarios registrados.</p>
+
+  <div
+    class="modal-overlay"
+    *ngIf="usuarioAEliminar"
+    [@overlayAnimation]
+    (click)="cancelarEliminar()"
+  >
+    <div class="modal" [@modalAnimation] (click)="$event.stopPropagation()">
+      <h3 class="panel-heading">Eliminar usuario</h3>
+      <p>
+        ¿Seguro que deseas eliminar a
+        <strong>{{ usuarioAEliminar.nombre | titlecase }}</strong>?
+        Esta acción no se puede deshacer.
+      </p>
+      <div class="acciones-modal">
+        <button type="button" class="eliminar" (click)="confirmarEliminar()">Eliminar</button>
+        <button type="button" class="secundario" (click)="cancelarEliminar()">Cancelar</button>
+      </div>
+    </div>
+  </div>
+</section>

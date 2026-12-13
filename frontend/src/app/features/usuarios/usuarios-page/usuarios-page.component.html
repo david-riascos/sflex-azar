@@ -1,0 +1,46 @@
+<div class="app-shell">
+  <header class="app-header">
+    <h1>Gestión de Usuarios</h1>
+    <span class="badge-edad" *ngIf="edadMaxima !== null">
+      Edad máxima: <strong>{{ edadMaxima }}</strong>
+    </span>
+  </header>
+
+  <main class="contenido">
+    <aside class="columna columna-lista">
+      <div class="panel">
+        <h2 class="panel-heading">Buscar usuario</h2>
+
+        <app-lista-usuarios
+          [usuarios]="usuarios"
+          (nombreSeleccionado)="onNombreSeleccionado($event)"
+        ></app-lista-usuarios>
+
+        <hr class="separador" />
+
+        <h3 class="panel-heading">Edad seleccionada</h3>
+
+        <div class="seleccion" *ngIf="nombreSeleccionadoActual; else sinSeleccion" [@fadeIn]>
+          <span class="nombre">{{ nombreSeleccionadoActual }}</span>
+          <span class="edad">{{ edadSeleccionada }} años</span>
+        </div>
+        <ng-template #sinSeleccion>
+          <p class="vacio">Selecciona un nombre de la lista para ver su edad.</p>
+        </ng-template>
+      </div>
+    </aside>
+
+    <section class="columna columna-admin">
+      <app-usuarios-admin
+        [usuarios]="usuarios"
+        (crear)="onCrear($event)"
+        (actualizar)="onActualizar($event)"
+        (eliminar)="onEliminar($event)"
+      ></app-usuarios-admin>
+    </section>
+  </main>
+
+  <footer class="app-footer">
+    <p>SFLEX Azar</p>
+  </footer>
+</div>
