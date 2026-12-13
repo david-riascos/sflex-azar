@@ -7,18 +7,40 @@ import org.springframework.stereotype.Repository;
 import java.util.List;
 import java.util.Optional;
 
+/**
+ * Adaptador que implementa el puerto de repositorio de usuarios utilizando JPA.
+ */
 @Repository
 public class UsuarioRepositoryAdapter implements UsuarioRepositoryPort {
 
+    /**
+     * Repositorio JPA para la entidad Usuario.
+     */
     private final UsuarioJpaRepository usuarioJpaRepository;
+
+    /**
+     * Mapper para convertir entre la entidad JPA y el dominio.
+     */
     private final UsuarioPersistenceMapper usuarioPersistenceMapper;
 
+    /**
+     * Constructor que inyecta el repositorio JPA y el mapper.
+     *
+     * @param usuarioJpaRepository Repositorio JPA para la entidad Usuario.
+     * @param usuarioPersistenceMapper Mapper para convertir entre la entidad JPA y el dominio.
+     */
     public UsuarioRepositoryAdapter(UsuarioJpaRepository usuarioJpaRepository,
             UsuarioPersistenceMapper usuarioPersistenceMapper) {
         this.usuarioJpaRepository = usuarioJpaRepository;
         this.usuarioPersistenceMapper = usuarioPersistenceMapper;
     }
 
+    /**
+     * Guarda un usuario en el repositorio.
+     *
+     * @param usuario Usuario a guardar.
+     * @return Usuario guardado.
+     */
     @Override
     public Usuario save(Usuario usuario) {
         UsuarioJpaEntity entity = usuarioPersistenceMapper.toEntity(usuario);

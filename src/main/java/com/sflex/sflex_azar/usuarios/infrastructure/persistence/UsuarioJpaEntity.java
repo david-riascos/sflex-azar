@@ -10,6 +10,9 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
+/**
+ * Entidad JPA que representa un usuario en la base de datos.
+ */
 @Entity
 @Table(name = "usuarios")
 @Getter @Setter
