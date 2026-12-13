@@ -45,6 +45,16 @@ src/app/
                                         # antes de eliminar; incrusta <app-usuario-form>
 ```
 
+## Capturas de la aplicación en funcionamiento
+
+| Crear usuario | Editar usuario |
+|---|---|
+| ![Formulario de creación](../docs/evidencia-pruebas/ui-crear-usuario.png) | ![Formulario de edición](../docs/evidencia-pruebas/ui-editar-usuario.png) |
+
+| Confirmación antes de eliminar |
+|---|
+| ![Modal de confirmación de borrado](../docs/evidencia-pruebas/ui-confirmar-eliminar.png) |
+
 ## Cómo levantar el proyecto (orden de arranque)
 
 1. Levantar primero el backend (puerto `8080`), desde la raíz del repositorio:
