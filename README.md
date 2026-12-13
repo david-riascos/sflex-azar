@@ -152,10 +152,30 @@ pruebas del `ejercicioa`:
 
   ![Ejecución de ProcesadorPersonasTest](docs/evidencia-pruebas/test-procesador-personas.png)
 
-### Frontend (pendiente)
+### Frontend (Jasmine + Karma)
 
-Se documentará aquí la estrategia de pruebas del frontend Angular (pruebas unitarias de
-componentes/servicios y pruebas end-to-end) una vez implementada.
+El frontend tiene 44 pruebas unitarias/de componente (todas en verde), ejecutables con
+`ng test --watch=false --browsers=ChromeHeadless` desde `frontend/`. Cada pieza se prueba de
+forma aislada: las llamadas HTTP se simulan con `HttpClientTestingModule` o con un doble de
+`UsuarioService` (`jasmine.createSpyObj`), según qué se esté probando.
+
+- **`usuario.service.spec.ts`**: verifica que cada método arma la URL, el verbo HTTP y el body
+  correctos (`listar`, `obtenerEdadMaxima`, `crear`, `actualizar`, `eliminar`), sin backend real.
+- **`lista-usuarios.component.spec.ts`**: filtrado case-insensitive, lista vacía sin
+  coincidencias, emisión del nombre seleccionado por `@Output()`, y que el DOM solo muestra
+  nombres (nunca la edad).
+- **`usuario-form.component.spec.ts`**: validaciones (nombre requerido, edad mínima 1), que un
+  formulario inválido no emite nada, cambio de modo crear/editar al recibir `usuarioEditar` por
+  `@Input()`, y el contenido exacto de los eventos `crear`/`actualizar` emitidos.
+- **`usuarios-admin.component.spec.ts`**: Title Case en la tabla, que eliminar exige pasar por
+  `solicitarEliminar()` antes de emitir el evento (el modal de confirmación bloquea el borrado
+  inmediato), y el reenvío de eventos entre el formulario hijo y su propio padre.
+- **`usuarios-page.component.spec.ts`**: con `UsuarioService` mockeado, que `ngOnInit()` carga el
+  listado y la edad máxima, que seleccionar un nombre busca su edad en los datos ya cargados, y
+  que cada operación CRUD recarga los datos al completarse.
+
+Ver [`frontend/README.md`](frontend/README.md) para el detalle completo de cada spec y el orden
+de comandos para levantar y probar todo el proyecto.
 
 ## Cómo ejecutar las pruebas
 
