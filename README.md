@@ -97,6 +97,12 @@ Con la aplicación corriendo, la documentación interactiva (Swagger UI) está d
 http://localhost:8080/swagger-ui.html
 ```
 
+**Evidencia de ejecución:**
+
+| `POST /usuarios` | `GET /usuarios/{id}` |
+|---|---|
+| ![POST /usuarios](docs/evidencia-pruebas/swagger-post-usuarios.png) | ![GET /usuarios/{id}](docs/evidencia-pruebas/swagger-get-usuario-por-id.png) |
+
 ## Estrategia de pruebas
 
 ### Backend (JUnit 5)
@@ -114,6 +120,8 @@ pruebas del `ejercicioa`:
   - `devuelveVacioSiNoHayUsuariosParaEdadMaxima`: verifica que `findMaxEdad` propaga un
     `Optional` vacío cuando no hay usuarios registrados.
 
+  ![Ejecución de UsuarioServiceTest](docs/evidencia-pruebas/test-usuario-service.png)
+
 - **Slice de persistencia (`UsuarioRepositoryAdapterTest`)**: usan `@DataJpaTest` contra H2 real
   (sin mocks) para validar que las consultas, en especial la de edad máxima, funcionan correctamente.
   - `guardaYEncuentraUnUsuario`: verifica que `save` persiste y `findById` recupera el mismo usuario.
@@ -122,6 +130,8 @@ pruebas del `ejercicioa`:
     (consulta JPQL `MAX(u.edad)`) con datos reales en la base.
   - `devuelveVacioSiNoHayUsuariosParaEdadMaxima`: verifica el caso sin usuarios en la base.
   - `eliminaUnUsuario`: verifica que `deleteById` borra el registro de la base de datos.
+
+  ![Ejecución de UsuarioRepositoryAdapterTest](docs/evidencia-pruebas/test-usuario-repository-adapter.png)
 
 - **Slice web (`UsuarioControllerTest`)**: usan `@WebMvcTest` y `MockMvc`, mockeando
   `UsuarioServicePort`, para validar el contrato HTTP (status codes, validación de `@RequestBody`,
@@ -133,10 +143,14 @@ pruebas del `ejercicioa`:
     servicio lanza `UsuarioNoEncontradoException`.
   - `listaTodosLosUsuarios`: verifica que `GET /usuarios` responde `200` con el listado completo.
 
+  ![Ejecución de UsuarioControllerTest](docs/evidencia-pruebas/test-usuario-controller.png)
+
 - **`ProcesadorPersonasTest`** (ejercicio A): valida el procesamiento del `Map<String, Integer>`
   (`lanzaExcepcionSiElMapaEsNulo`, `lanzaExcepcionSiElMapaEsVacio`,
   `lanzaExcepcionSiAlgunaEdadEsNegativa`, `retornaListaVaciaSiNoHayEdadesImpares`,
   `retornaListaConEdadesImpares`).
+
+  ![Ejecución de ProcesadorPersonasTest](docs/evidencia-pruebas/test-procesador-personas.png)
 
 ### Frontend (pendiente)
 
